@@ -1,0 +1,12 @@
+.env
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+data
+logs
+models
+docs
+tests
+config/prompts/few_shot/images

@@ -1,0 +1,59 @@
+[project]
+name = "drowsiness-detection"
+version = "0.1.0"
+description = "Drowsiness check from one photo, with supervisor review of borderline cases"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+# Shared by every service. Each service adds its own dependency group.
+dependencies = [
+    "pydantic>=2.14.4,<3",
+    "pydantic-settings[yaml]>=2.16.4,<3",
+]
+
+[dependency-groups]
+screening = [
+    "fastapi>=0.170.8,<0.171",
+    "httpx>=0.29.0,<0.30",
+    "mediapipe>=1.5.0,<2",
+    "numpy>=2.6.0,<3",
+    "opencv-contrib-python>=5.1.0.95,<6", # the OpenCV build that MediaPipe depends on
+    "pillow>=13.0.0,<14",
+    "python-multipart>=0.0.37,<0.1",
+    "uvicorn>=0.58.0,<0.59",
+]
+supervisor = [
+    "fastapi>=0.170.8,<0.171",
+    "pillow>=13.0.0,<14",
+    "python-multipart>=0.0.37,<0.1",
+    "uvicorn>=0.58.0,<0.59",
+]
+ui = [
+    "httpx>=0.29.0,<0.30",
+    "streamlit>=1.69.0,<2",
+]
+# Installed by a plain `uv sync`: everything needed to run and test all services.
+dev = [
+    { include-group = "screening" },
+    { include-group = "supervisor" },
+    { include-group = "ui" },
+    "httpx2>=2.18.4,<3", # used by FastAPI's TestClient
+    "pytest>=9.2.0,<10",
+    "ruff>=0.17.8,<0.18",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--import-mode=importlib"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "LOG", "G"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # assert is how pytest checks results

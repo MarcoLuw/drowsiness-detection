@@ -1,0 +1,62 @@
+# Start: docker compose up --build      Page: http://127.0.0.1:8501
+# Ports are published on this computer only, because the page has no login.
+
+x-service: &service
+  env_file: .env
+  restart: unless-stopped
+
+x-environment: &environment
+  APP_SERVICES__SCREENING_URL: http://screening:8001
+  APP_SERVICES__SUPERVISOR_URL: http://supervisor:8002
+  # host.docker.internal is the computer running Docker, not the container.
+  APP_MODEL__BASE_URL: ${APP_MODEL__BASE_URL:-http://host.docker.internal:8080}
+
+services:
+  screening:
+    <<: *service
+    build: { context: ., target: screening }
+    environment: *environment
+    ports: ["127.0.0.1:8001:8001"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./config:/app/config:ro
+      - screening-data:/app/data
+      - screening-logs:/app/logs
+    depends_on:
+      supervisor: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 10s
+      start_period: 20s
+
+  supervisor:
+    <<: *service
+    build: { context: ., target: supervisor }
+    environment: *environment
+    ports: ["127.0.0.1:8002:8002"]
+    volumes:
+      - ./config:/app/config:ro
+      - supervisor-data:/app/data
+      - supervisor-logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')"]
+      interval: 10s
+      start_period: 20s
+
+  ui:
+    <<: *service
+    build: { context: ., target: ui }
+    environment: *environment
+    ports: ["127.0.0.1:8501:8501"]
+    volumes:
+      - ./config:/app/config:ro
+      - ui-logs:/app/logs
+    depends_on:
+      screening: { condition: service_healthy }
+
+volumes:
+  screening-data:
+  screening-logs:
+  supervisor-data:
+  supervisor-logs:
+  ui-logs:
