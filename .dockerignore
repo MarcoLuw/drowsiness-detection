@@ -7,6 +7,7 @@
 data
 logs
 models
+deploy
 docs
 tests
 config/prompts/few_shot/images

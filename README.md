@@ -25,7 +25,7 @@ uv run python -m services.screening.main
 uv run python -m streamlit run ui/app.py
 ```
 
-Open http://127.0.0.1:8501. The fake model server gives a fixed answer, to try the product without a GPU. To use a real model, set `model.host` and `model.port` to your model server and skip the first command.
+Open http://127.0.0.1:8501. The fake model server gives a fixed answer, to try the product without a GPU. To use a real model, start the [model server](docs/model-server.md) instead of the first command.
 
 ### With Docker
 
@@ -55,6 +55,7 @@ services/supervisor/  borderline cases
 schema/               data exchanged between the services
 config/               settings and prompts
 common/  loggers/     code shared by the services
+deploy/model-server/  optional: run a model with llama.cpp
 scripts/              face model download, fake model, quality measurements
 tests/unit/
 ```
@@ -64,6 +65,7 @@ tests/unit/
 - [Architecture](docs/architecture.md)
 - [API](docs/api.md)
 - [Configuration](docs/configuration.md)
+- [Model server](docs/model-server.md)
 - [Photo quality checks](docs/quality-checks.md)
 - [Security and privacy](docs/security-privacy.md)
 - [Decision log](docs/decision-log/)

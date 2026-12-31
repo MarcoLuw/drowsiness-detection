@@ -24,6 +24,11 @@ htmlcov/
 *.gguf
 *.task
 
+# Model server: downloaded files
+/deploy/model-server/downloads/
+/deploy/model-server/runtime/
+/deploy/model-server/models/
+
 # Few-shot example photos (real people)
 /config/prompts/few_shot/images/
 
