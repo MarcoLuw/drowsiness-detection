@@ -8,7 +8,7 @@ import logging
 import logging.config
 from contextvars import ContextVar
 
-from config.config import ROOT, LoggingSettings
+from config.config import BYTES_PER_MB, ROOT, LoggingSettings
 
 # Set once per request, so every log line of a check carries its ID.
 check_id_var: ContextVar[str] = ContextVar("check_id", default="-")
@@ -36,7 +36,7 @@ def setup_logging(service_name: str, settings: LoggingSettings, *, access_log: b
         return {
             "class": "logging.handlers.RotatingFileHandler",
             "filename": str(log_dir / name),
-            "maxBytes": int(settings.max_file_mb * 1024 * 1024),
+            "maxBytes": int(settings.max_file_mb * BYTES_PER_MB),
             "backupCount": settings.backup_count,
             "encoding": "utf-8",
             "formatter": "standard",

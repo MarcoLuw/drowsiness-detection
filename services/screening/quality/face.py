@@ -17,7 +17,9 @@ LEFT_EYE = [33, 133, 159, 145]
 RIGHT_EYE = [362, 263, 386, 374]
 MOUTH = [61, 291, 0, 17]
 CHEEKS = [50, 280]
-FOREHEAD = [151]
+FOREHEAD = 151
+
+MAX_FACES = 2  # enough to notice a second person
 
 
 @dataclass(frozen=True)
@@ -49,10 +51,10 @@ class PhotoAnalysis:
             _inside(left - extra, right + extra, width),
         )
 
-    def patch(self, index: int) -> tuple[slice, slice]:
-        """A small square of skin around one face point."""
+    def patch(self, index: int, size: float) -> tuple[slice, slice]:
+        """A square of skin around one face point. The size is a share of the face width."""
         x, y = self.face.points[index]
-        half = np.ptp(self.face.points[:, 0]) * 0.04
+        half = np.ptp(self.face.points[:, 0]) * size
         height, width = self.grey.shape
         return _inside(y - half, y + half, height), _inside(x - half, x + half, width)
 
@@ -72,7 +74,7 @@ class FaceAnalyzer:
         options = FaceLandmarkerOptions(
             # From bytes: a path with special characters can fail on Windows.
             base_options=BaseOptions(model_asset_buffer=model_path.read_bytes()),
-            num_faces=2,  # enough to notice a second person
+            num_faces=MAX_FACES,
             output_facial_transformation_matrixes=True,
         )
         self._landmarker = FaceLandmarker.create_from_options(options)

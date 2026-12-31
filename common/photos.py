@@ -11,14 +11,17 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from common.errors import ApiError
 from config import Settings
+from config.config import BYTES_PER_MB
 
 logger = logging.getLogger(__name__)
+
+SECONDS_PER_DAY = 24 * 60 * 60
 
 
 def read_upload(upload: UploadFile, settings: Settings) -> Image.Image:
     """Decode an uploaded photo. Pillow checks the content, so a wrong file name does not matter."""
     max_mb = settings.upload.max_size_mb
-    if upload.size is not None and upload.size > max_mb * 1024 * 1024:
+    if upload.size is not None and upload.size > max_mb * BYTES_PER_MB:
         raise ApiError(413, "photo_too_large", f"The photo must be under {max_mb:g} MB.")
     try:
         with Image.open(upload.file, formats=("JPEG", "PNG")) as image:
@@ -48,7 +51,7 @@ class PhotoStore:
 
     def __init__(self, folder: Path, retention_days: int) -> None:
         self._folder = folder
-        self._max_age_seconds = retention_days * 24 * 60 * 60
+        self._max_age_seconds = retention_days * SECONDS_PER_DAY
         folder.mkdir(parents=True, exist_ok=True)
         self.delete_expired()
 

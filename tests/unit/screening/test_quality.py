@@ -29,10 +29,10 @@ def analysis(*, grey: int = 128, noise: int = 40, scale: float = 0.5, yaw: float
 
 @pytest.fixture
 def find_problem():
-    limits = Settings().quality.checks
+    quality = Settings().quality
 
-    def run(photo, limits=limits):
-        gate = QualityGate(Mock(analyse=Mock(return_value=photo)), build_checks(limits), limits)
+    def run(photo, limits=quality.checks):
+        gate = QualityGate(Mock(analyse=Mock(return_value=photo)), build_checks(quality), limits)
         return gate.find_problem(None)
 
     return run

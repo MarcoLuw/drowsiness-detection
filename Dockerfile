@@ -21,18 +21,18 @@ RUN python -m scripts.download_face_model
 COPY services/__init__.py services/__init__.py
 COPY services/screening services/screening
 USER app
-CMD ["uvicorn", "--factory", "services.screening.main:create_app", "--host", "0.0.0.0", "--port", "8001"]
+CMD ["python", "-m", "services.screening.main"]
 
 FROM base AS supervisor
 RUN uv sync --frozen --no-dev --group supervisor
 COPY services/__init__.py services/__init__.py
 COPY services/supervisor services/supervisor
 USER app
-CMD ["uvicorn", "--factory", "services.supervisor.main:create_app", "--host", "0.0.0.0", "--port", "8002"]
+CMD ["python", "-m", "services.supervisor.main"]
 
 FROM base AS ui
 RUN uv sync --frozen --no-dev --group ui
 COPY .streamlit .streamlit
 COPY ui ui
 USER app
-CMD ["python", "-m", "streamlit", "run", "ui/app.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]
+CMD ["python", "-m", "streamlit", "run", "ui/app.py", "--server.address", "0.0.0.0", "--server.headless", "true"]

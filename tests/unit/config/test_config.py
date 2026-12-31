@@ -4,19 +4,18 @@ from pydantic import ValidationError
 from config import Settings
 
 
-def test_environment_overrides_yaml_and_selects_the_matching_threshold(monkeypatch):
-    monkeypatch.setenv("APP_MODEL__ACTIVE", "qwen")
-    monkeypatch.setenv("APP_MODEL__PROMPT_METHOD", "zero_shot")
-    monkeypatch.setenv("APP_MODEL__OPTIONS__QWEN__DROWSY_THRESHOLD__ZERO_SHOT", "0.65")
+def test_environment_overrides_yaml(monkeypatch):
+    monkeypatch.setenv("APP_MODEL__HOST", "gpu-server")
+    monkeypatch.setenv("APP_MODEL__PORT", "9000")
 
-    assert Settings().model.drowsy_threshold == 0.65
+    assert Settings().model.url == "http://gpu-server:9000"
 
 
 @pytest.mark.parametrize(
     ("name", "value"),
     [
-        ("APP_MODEL__OPTIONS__INTERNVL__DROWSY_THRESHOLD__FEW_SHOT", "80"),
-        ("APP_MODEL__ACTIVE", "unknown"),
+        ("APP_MODEL__DROWSY_THRESHOLD", "80"),
+        ("APP_MODEL__PORT", "99999"),
         ("APP_PHOTOS__STOER", "true"),
         ("APP_SECRETS__INTERNAL_API_KEY", ""),
     ],

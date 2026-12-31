@@ -6,6 +6,5 @@ CREATE TABLE IF NOT EXISTS checks (
     prediction    TEXT,
     p_drowsy      REAL,
     threshold     REAL,
-    model         TEXT NOT NULL,
     prompt_method TEXT NOT NULL
 );

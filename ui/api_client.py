@@ -29,12 +29,10 @@ class ApiClientError(Exception):
 
 class ApiClient:
     def __init__(self, settings: Settings, http: httpx.Client | None = None) -> None:
-        self._screening = str(settings.services.screening_url).rstrip("/")
-        self._supervisor = str(settings.services.supervisor_url).rstrip("/")
+        self._screening = settings.services.screening.url
+        self._supervisor = settings.services.supervisor.url
         self._timeout = settings.services.timeout_seconds
-        # Screening may try the model and the supervisor service several times before answering.
-        model = settings.model
-        self._check_timeout = model.timeout_seconds * (model.max_retries + 1) + self._timeout * 3
+        self._check_timeout = settings.ui.check_timeout_seconds
         key = settings.secrets.internal_api_key.get_secret_value()
         self._http = http or httpx.Client()
         self._headers = {API_KEY_HEADER: key}

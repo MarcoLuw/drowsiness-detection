@@ -20,12 +20,12 @@ Start each part in its own terminal, from this folder:
 
 ```
 uv run python -m scripts.fake_model_server --p-drowsy 0.64
-uv run uvicorn --factory services.supervisor.main:create_app --port 8002
-uv run uvicorn --factory services.screening.main:create_app --port 8001
+uv run python -m services.supervisor.main
+uv run python -m services.screening.main
 uv run python -m streamlit run ui/app.py
 ```
 
-Open http://127.0.0.1:8501. The fake model server gives a fixed answer, to try the product without a GPU. To use a real model, set `model.base_url` to your llama-server and skip the first command.
+Open http://127.0.0.1:8501. The fake model server gives a fixed answer, to try the product without a GPU. To use a real model, set `model.host` and `model.port` to your model server and skip the first command.
 
 ### With Docker
 

@@ -17,9 +17,6 @@ from services.screening.quality.face import (
     PhotoAnalysis,
 )
 
-EYE_MARGIN = 0.15
-MOUTH_MARGIN = 0.10
-
 
 @dataclass(frozen=True)
 class CheckOutcome:
@@ -153,12 +150,15 @@ class EyesCoveredCheck:
     name = "eyes_covered"
     needs_face = True
 
-    def __init__(self, limits: config.EyesCoveredCheck) -> None:
+    def __init__(self, limits: config.EyesCoveredCheck, areas: config.AreaSettings) -> None:
         self._limits = limits
+        self._areas = areas
 
     def run(self, photo: PhotoAnalysis) -> CheckOutcome:
-        eyes = [photo.grey[photo.box(eye, EYE_MARGIN)] for eye in (LEFT_EYE, RIGHT_EYE)]
-        cheeks = float(np.mean([photo.grey[photo.patch(i)].mean() for i in CHEEKS]))
+        eyes = [photo.grey[photo.box(eye, self._areas.eye_margin)] for eye in (LEFT_EYE, RIGHT_EYE)]
+        cheeks = float(
+            np.mean([photo.grey[photo.patch(i, self._areas.skin_patch)].mean() for i in CHEEKS])
+        )
         ratio = float(np.mean([eye.mean() for eye in eyes])) / max(cheeks, 1.0)
         detail = max(sharpness(eye) for eye in eyes)
         covered = ratio < self._limits.max_eye_cheek_ratio and detail < self._limits.max_detail
@@ -170,11 +170,12 @@ class GlareCheck:
     name = "glare"
     needs_face = True
 
-    def __init__(self, limits: config.GlareCheck) -> None:
+    def __init__(self, limits: config.GlareCheck, areas: config.AreaSettings) -> None:
         self._limits = limits
+        self._areas = areas
 
     def run(self, photo: PhotoAnalysis) -> CheckOutcome:
-        eyes = [photo.grey[photo.box(eye, EYE_MARGIN)] for eye in (LEFT_EYE, RIGHT_EYE)]
+        eyes = [photo.grey[photo.box(eye, self._areas.eye_margin)] for eye in (LEFT_EYE, RIGHT_EYE)]
         ratio = max(float((eye >= self._limits.white_level).mean()) for eye in eyes)
         reason = RetakeReason.GLARE if ratio > self._limits.max_white_ratio else None
         return CheckOutcome(reason, {"eye_white_ratio": ratio})
@@ -186,14 +187,15 @@ class MouthCoveredCheck:
     name = "mouth_covered"
     needs_face = True
 
-    def __init__(self, limits: config.MouthCoveredCheck) -> None:
+    def __init__(self, limits: config.MouthCoveredCheck, areas: config.AreaSettings) -> None:
         self._limits = limits
+        self._areas = areas
 
     def run(self, photo: PhotoAnalysis) -> CheckOutcome:
-        mouth = photo.box(MOUTH, MOUTH_MARGIN)
+        mouth = photo.box(MOUTH, self._areas.mouth_margin)
         detail = sharpness(photo.grey[mouth])
         # The forehead, not the cheeks: a mask covers part of the cheeks too.
-        forehead = photo.patch(FOREHEAD[0])
+        forehead = photo.patch(FOREHEAD, self._areas.skin_patch)
         difference = float(
             np.linalg.norm(_mean_lab(photo.pixels[mouth]) - _mean_lab(photo.pixels[forehead]))
         )
@@ -209,8 +211,9 @@ def _mean_lab(pixels: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(pixels.astype(np.float32) / 255, cv2.COLOR_RGB2LAB).mean(axis=(0, 1))
 
 
-def build_checks(limits: config.QualityChecks) -> list[QualityCheck]:
+def build_checks(quality: config.QualitySettings) -> list[QualityCheck]:
     """Every check, in the order they run."""
+    limits, areas = quality.checks, quality.areas
     return [
         NoFaceCheck(limits.brightness),
         MultipleFacesCheck(),
@@ -219,7 +222,7 @@ def build_checks(limits: config.QualityChecks) -> list[QualityCheck]:
         HeadTurnedCheck(limits.head_turned),
         BrightnessCheck(limits.brightness),
         BlurCheck(limits.blur),
-        EyesCoveredCheck(limits.eyes_covered),
-        GlareCheck(limits.glare),
-        MouthCoveredCheck(limits.mouth_covered),
+        EyesCoveredCheck(limits.eyes_covered, areas),
+        GlareCheck(limits.glare, areas),
+        MouthCoveredCheck(limits.mouth_covered, areas),
     ]

@@ -1,4 +1,4 @@
-"""P(drowsy) from the word probabilities (logprobs) that llama.cpp returns with an answer."""
+"""P(drowsy) from the word probabilities (logprobs) returned with an answer."""
 
 import math
 import re
@@ -12,7 +12,7 @@ VALUE_START = re.compile(r'"prediction"\s*:\s*"')
 def drowsy_probability(tokens: list[dict[str, Any]]) -> float | None:
     """P(drowsy) / (P(drowsy) + P(alert)), read where the prediction value starts.
 
-    llama.cpp gives, for each token, the most likely alternatives. The two labels are compared at
+    The server gives, for each token, the most likely alternatives. The two labels are compared at
     the token that starts the value, e.g. {"al": 0.27, "d": 0.63} -> 0.63 / 0.90 = 0.70.
     None when the answer has no prediction or no usable probabilities.
     """

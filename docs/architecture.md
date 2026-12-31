@@ -5,7 +5,7 @@ flowchart LR
     UI["ui (Streamlit)<br>gate + supervisor"]
     SC["screening service (FastAPI)<br>quality, model call, decision"]
     SU["supervisor service (FastAPI)<br>borderline cases"]
-    M["model server<br>(llama-server)"]
+    M["model server"]
     UI -- photo --> SC
     UI -- "cases, decision" --> SU
     SC -- "photo + prompt" --> M
@@ -17,7 +17,7 @@ flowchart LR
 | `ui` | Take the photo, show the result, let the supervisor decide |
 | `services/screening` | Check the photo quality, ask the model, decide |
 | `services/supervisor` | Keep the borderline cases and record the decision |
-| Model server | Run the vision model. It is separate from this repository |
+| Model server | Run the vision model. The product only knows its address and the request format, not which model it runs |
 
 `ui`, `screening` and `supervisor` never import each other. They share `schema/`, `config/`, `common/` and `loggers/`.
 

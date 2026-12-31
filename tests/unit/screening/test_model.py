@@ -7,7 +7,7 @@ import pytest
 from config import Settings
 from config.config import ROOT, PromptMethod
 from scripts.fake_model_server import fake_completion
-from services.screening.adapters.llama_client import LlamaClient
+from services.screening.adapters.model_client import ModelClient
 from services.screening.adapters.probability import drowsy_probability
 from services.screening.adapters.prompts import PromptBuilder
 from services.screening.domain.ports import ModelUnavailableError
@@ -24,7 +24,7 @@ def ask(jpeg):
         )
         remaining = iter(answers)
         http = httpx.Client(transport=httpx.MockTransport(lambda _: next(remaining)))
-        return LlamaClient(settings, prompts, http).classify(jpeg)
+        return ModelClient(settings, prompts, http).classify(jpeg)
 
     return run
 

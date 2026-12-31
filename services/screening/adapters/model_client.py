@@ -10,12 +10,15 @@ from services.screening.domain.ports import Classification, ModelUnavailableErro
 
 logger = logging.getLogger(__name__)
 
+CHAT_ENDPOINT = "/v1/chat/completions"
 
-class LlamaClient:
-    """Talks to llama-server through its OpenAI-style chat endpoint."""
+
+class ModelClient:
+    """Calls any model server that offers the OpenAI-style chat endpoint, with answers limited to a
+    JSON schema and word probabilities (logprobs)."""
 
     def __init__(self, settings: Settings, prompts: PromptBuilder, http: httpx.Client) -> None:
-        self._url = str(settings.model.base_url).rstrip("/") + "/v1/chat/completions"
+        self._url = settings.model.url + CHAT_ENDPOINT
         self._model = settings.model
         self._prompts = prompts
         self._http = http

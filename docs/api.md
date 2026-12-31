@@ -2,7 +2,7 @@
 
 Each service also has interactive documentation at `/docs`. Every endpoint except `/health` needs the `X-API-Key` header.
 
-## Screening service (port 8001)
+## Screening service (default port 8001)
 
 | Endpoint | Request | Answer |
 |---|---|---|
@@ -28,7 +28,7 @@ Each service also has interactive documentation at `/docs`. Every endpoint excep
 
 `result` is `allow`, `deny`, `borderline` or `retake`. A `retake` has a `reason`, such as `blur`.
 
-## Supervisor service (port 8002)
+## Supervisor service (default port 8002)
 
 | Endpoint | Request | Answer |
 |---|---|---|

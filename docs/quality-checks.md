@@ -17,6 +17,8 @@ MediaPipe's Face Landmarker finds the face, then the checks run in this order. T
 
 **Signs of drowsiness must pass:** closed eyes, a yawn and a lowered head are never a reason to reject a photo.
 
+`quality.areas` sets how much around the eyes and mouth is measured, and the size of the skin patches they are compared with.
+
 ## Modes
 
 | `mode` | Effect |

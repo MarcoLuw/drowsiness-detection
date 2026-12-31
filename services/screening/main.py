@@ -1,4 +1,4 @@
-"""Run: uv run uvicorn --factory services.screening.main:create_app --port 8001"""
+"""Run: uv run python -m services.screening.main"""
 
 import logging
 from collections.abc import AsyncIterator
@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
+import uvicorn
 from fastapi import FastAPI
 
 from common.app import create_base_app
@@ -15,7 +16,7 @@ from config import Settings, get_settings
 from config.config import ROOT
 from loggers import setup_logging
 from services.screening.adapters.check_repository import CheckRepository
-from services.screening.adapters.llama_client import LlamaClient
+from services.screening.adapters.model_client import ModelClient
 from services.screening.adapters.prompts import PromptBuilder
 from services.screening.adapters.supervisor_client import SupervisorClient
 from services.screening.domain.service import ScreeningService
@@ -43,8 +44,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.screening_service = build_service(settings, http)
     app.include_router(checks.router)
     logger.info(
-        "screening service ready model=%s prompt_method=%s threshold=%s",
-        settings.model.active,
+        "screening service ready model_server=%s prompt_method=%s threshold=%s",
+        settings.model.url,
         settings.model.prompt_method.value,
         settings.model.drowsy_threshold,
     )
@@ -62,13 +63,28 @@ def build_service(settings: Settings, http: httpx.Client) -> ScreeningService:
     return ScreeningService(
         gate=QualityGate(
             FaceAnalyzer(ROOT / quality.face_model_path),
-            build_checks(quality.checks),
+            build_checks(quality),
             quality.checks,
         ),
-        model=LlamaClient(settings, prompts, http),
+        model=ModelClient(settings, prompts, http),
         supervisor=SupervisorClient(settings, http),
-        history=CheckRepository(database, settings.model),
+        history=CheckRepository(database, settings.model.prompt_method),
         quality=quality,
         threshold=settings.model.drowsy_threshold,
         photos=photos if settings.photos.store else None,
     )
+
+
+def main() -> None:
+    settings = get_settings()
+    # log_config=None keeps the logging that create_app sets up.
+    uvicorn.run(
+        create_app(settings),
+        host=settings.services.listen_host,
+        port=settings.services.screening.port,
+        log_config=None,
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -26,7 +26,7 @@ def main() -> None:
 
     quality = get_settings().quality
     analyzer = FaceAnalyzer(config.ROOT / quality.face_model_path)
-    gate = QualityGate(analyzer, build_checks(quality.checks), quality.checks)
+    gate = QualityGate(analyzer, build_checks(quality), quality.checks)
 
     rows = []
     paths = sorted(p for p in args.photos.rglob("*") if p.suffix.lower() in PHOTO_TYPES)

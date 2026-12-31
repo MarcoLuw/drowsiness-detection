@@ -1,4 +1,4 @@
-"""Stands in for llama-server, to try the product without a GPU. It ignores the photo.
+"""Stands in for the model server, to try the product without a GPU. It ignores the photo.
 
 Run: uv run python -m scripts.fake_model_server --p-drowsy 0.64
 """
@@ -10,6 +10,8 @@ from typing import Any
 
 import uvicorn
 from fastapi import FastAPI
+
+from config import get_settings
 
 
 def fake_completion(p_drowsy: float) -> dict[str, Any]:
@@ -50,12 +52,13 @@ def create_app(p_drowsy: float) -> FastAPI:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--p-drowsy", type=float, default=0.64, help="0 to 1; 0.5 or more: drowsy")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8080)
     args = parser.parse_args()
     if not 0 <= args.p_drowsy <= 1:
         parser.error("--p-drowsy must be between 0 and 1")
-    uvicorn.run(create_app(args.p_drowsy), host=args.host, port=args.port)
+    settings = get_settings()
+    uvicorn.run(
+        create_app(args.p_drowsy), host=settings.services.listen_host, port=settings.model.port
+    )
 
 
 if __name__ == "__main__":

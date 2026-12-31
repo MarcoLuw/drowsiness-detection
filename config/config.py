@@ -3,9 +3,9 @@
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -14,6 +14,8 @@ from pydantic_settings import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
+MIN_KEY_LENGTH = 32
+BYTES_PER_MB = 1024 * 1024
 
 Ratio = Annotated[float, Field(ge=0, le=1)]
 GreyLevel = Annotated[float, Field(ge=0, le=255)]
@@ -38,43 +40,34 @@ class Section(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+class ServerAddress(Section):
+    host: Annotated[str, Field(min_length=1)]
+    port: Annotated[int, Field(ge=1, le=65535)]
+
+    @property
+    def url(self) -> str:
+        return f"http://{self.host}:{self.port}"
+
+
 class ServicesSettings(Section):
-    screening_url: HttpUrl
-    supervisor_url: HttpUrl
-    timeout_seconds: Positive
-
-
-class DrowsyThreshold(Section):
-    zero_shot: Ratio
-    few_shot: Ratio
-
-
-class ModelOption(Section):
-    drowsy_threshold: DrowsyThreshold
-
-
-class ModelSettings(Section):
-    base_url: HttpUrl
-    active: str
-    prompt_method: PromptMethod
+    listen_host: str
     timeout_seconds: Positive
     max_retries: Annotated[int, Field(ge=0)]
+    screening: ServerAddress
+    supervisor: ServerAddress
+
+
+class ModelSettings(ServerAddress):
+    """How to call the model server. The product does not know which model it runs."""
+
+    timeout_seconds: Positive
+    max_retries: Annotated[int, Field(ge=0)]
+    prompt_method: PromptMethod
     temperature: Annotated[float, Field(ge=0)]
     seed: int
     max_tokens: PositiveInt
     top_logprobs: PositiveInt
-    options: dict[str, ModelOption]
-
-    @model_validator(mode="after")
-    def active_model_has_options(self) -> Self:
-        if self.active not in self.options:
-            raise ValueError(f"active model {self.active!r} is not one of {sorted(self.options)}")
-        return self
-
-    @property
-    def drowsy_threshold(self) -> float:
-        """Threshold of the active model with the active prompt method."""
-        return getattr(self.options[self.active].drowsy_threshold, self.prompt_method.value)
+    drowsy_threshold: Ratio
 
 
 class UploadSettings(Section):
@@ -140,15 +133,23 @@ class QualityChecks(Section):
     mouth_covered: MouthCoveredCheck
 
 
+class AreaSettings(Section):
+    eye_margin: Ratio
+    mouth_margin: Ratio
+    skin_patch: Ratio
+
+
 class QualitySettings(Section):
     image_max_side: PositiveInt
     face_model_path: Path
     jpeg_quality: Annotated[int, Field(ge=1, le=100)]
+    areas: AreaSettings
     checks: QualityChecks
 
 
 class UiSettings(Section):
     max_failed_attempts: PositiveInt
+    check_timeout_seconds: Positive
 
 
 class StorageSettings(Section):
@@ -163,7 +164,7 @@ class LoggingSettings(Section):
 
 
 class SecretSettings(Section):
-    internal_api_key: Annotated[SecretStr, Field(min_length=32)]
+    internal_api_key: Annotated[SecretStr, Field(min_length=MIN_KEY_LENGTH)]
     model_api_key: SecretStr | None = None
 
 

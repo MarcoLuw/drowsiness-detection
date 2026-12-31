@@ -17,7 +17,7 @@
 
 ## Model server
 
-Do not open its port to the network. If it runs on another machine, use an SSH tunnel and keep `base_url` as it is:
+Do not open its port to the network. If it runs on another machine, use an SSH tunnel and keep `model.host` as it is (8080 is `model.port`):
 
 ```
 ssh -L 8080:127.0.0.1:8080 user@server

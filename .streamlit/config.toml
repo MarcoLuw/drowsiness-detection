@@ -1,5 +1,6 @@
 [server]
 address = "127.0.0.1" # this computer only: the page has no login
+port = 8501
 maxUploadSize = 5 # MB, same as upload.max_size_mb in config/settings.yaml
 
 [browser]

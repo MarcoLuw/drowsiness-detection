@@ -1,8 +1,9 @@
-"""Run: uv run uvicorn --factory services.supervisor.main:create_app --port 8002"""
+"""Run: uv run python -m services.supervisor.main"""
 
 import logging
 from pathlib import Path
 
+import uvicorn
 from fastapi import FastAPI
 
 from common.app import create_base_app
@@ -33,3 +34,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(cases.router)
     logger.info("supervisor service ready store_photos=%s", settings.photos.store)
     return app
+
+
+def main() -> None:
+    settings = get_settings()
+    # log_config=None keeps the logging that create_app sets up.
+    uvicorn.run(
+        create_app(settings),
+        host=settings.services.listen_host,
+        port=settings.services.supervisor.port,
+        log_config=None,
+    )
+
+
+if __name__ == "__main__":
+    main()

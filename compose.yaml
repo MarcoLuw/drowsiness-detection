@@ -6,17 +6,20 @@ x-service: &service
   restart: unless-stopped
 
 x-environment: &environment
-  APP_SERVICES__SCREENING_URL: http://screening:8001
-  APP_SERVICES__SUPERVISOR_URL: http://supervisor:8002
+  APP_SERVICES__LISTEN_HOST: 0.0.0.0 # inside the container; see ports for what is published
+  APP_SERVICES__SCREENING__HOST: screening
+  APP_SERVICES__SCREENING__PORT: ${APP_SERVICES__SCREENING__PORT:-8001}
+  APP_SERVICES__SUPERVISOR__HOST: supervisor
+  APP_SERVICES__SUPERVISOR__PORT: ${APP_SERVICES__SUPERVISOR__PORT:-8002}
   # host.docker.internal is the computer running Docker, not the container.
-  APP_MODEL__BASE_URL: ${APP_MODEL__BASE_URL:-http://host.docker.internal:8080}
+  APP_MODEL__HOST: ${APP_MODEL__HOST:-host.docker.internal}
 
 services:
   screening:
     <<: *service
     build: { context: ., target: screening }
     environment: *environment
-    ports: ["127.0.0.1:8001:8001"]
+    ports: ["127.0.0.1:${APP_SERVICES__SCREENING__PORT:-8001}:${APP_SERVICES__SCREENING__PORT:-8001}"]
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
       - ./config:/app/config:ro
@@ -25,7 +28,7 @@ services:
     depends_on:
       supervisor: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${APP_SERVICES__SCREENING__PORT:-8001}/health')"]
       interval: 10s
       start_period: 20s
 
@@ -33,13 +36,13 @@ services:
     <<: *service
     build: { context: ., target: supervisor }
     environment: *environment
-    ports: ["127.0.0.1:8002:8002"]
+    ports: ["127.0.0.1:${APP_SERVICES__SUPERVISOR__PORT:-8002}:${APP_SERVICES__SUPERVISOR__PORT:-8002}"]
     volumes:
       - ./config:/app/config:ro
       - supervisor-data:/app/data
       - supervisor-logs:/app/logs
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${APP_SERVICES__SUPERVISOR__PORT:-8002}/health')"]
       interval: 10s
       start_period: 20s
 

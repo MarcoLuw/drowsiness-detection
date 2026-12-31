@@ -1,27 +1,27 @@
 # Every option of the product. Secrets go in .env, not here.
 
 services:
-  screening_url: http://127.0.0.1:8001
-  supervisor_url: http://127.0.0.1:8002
+  listen_host: 127.0.0.1 # this computer only (0.0.0.0 in Docker)
   timeout_seconds: 10
+  max_retries: 1
+  # where to find each service
+  screening: { host: 127.0.0.1, port: 8001 }
+  supervisor: { host: 127.0.0.1, port: 8002 }
 
+# How to call the model server. Which model it runs is not known here.
 model:
-  base_url: http://127.0.0.1:8080
-  active: internvl # one of the names under options; must match the model the server runs
-  prompt_method: zero_shot # zero_shot | few_shot (needs examples, see prompts/README.md)
+  host: 127.0.0.1
+  port: 8080
   timeout_seconds: 60
   max_retries: 1
+  prompt_method: zero_shot # zero_shot | few_shot (needs examples, see prompts/README.md)
   temperature: 0
   seed: 42
   max_tokens: 170
   top_logprobs: 10
-  options:
-    # Drowsy with P(drowsy) >= threshold is denied; below it, the supervisor decides.
-    # 0.80 is a placeholder: tune it for each model and prompt method.
-    internvl:
-      drowsy_threshold: { zero_shot: 0.80, few_shot: 0.80 }
-    qwen:
-      drowsy_threshold: { zero_shot: 0.80, few_shot: 0.80 }
+  # Drowsy with P(drowsy) >= threshold is denied; below it, the supervisor decides.
+  # 0.80 is a placeholder: tune it again when the model or the prompt changes.
+  drowsy_threshold: 0.80
 
 upload:
   max_size_mb: 5
@@ -35,6 +35,8 @@ quality:
   image_max_side: 448
   face_model_path: models/face_landmarker.task # python -m scripts.download_face_model
   jpeg_quality: 95
+  # Size of the measured areas, as a share of the eye, mouth or face width
+  areas: { eye_margin: 0.15, mouth_margin: 0.10, skin_patch: 0.04 }
   # mode: reject (ask for a new photo) | log_only (measure and log) | off
   checks:
     no_face: { mode: reject }
@@ -50,6 +52,7 @@ quality:
 
 ui:
   max_failed_attempts: 3
+  check_timeout_seconds: 150 # longer than the model's and services' timeouts with their retries
 
 storage:
   data_dir: data
