@@ -35,7 +35,10 @@ function Install-Runtime {
     Expand-Archive $archive $unpacked
     Remove-Item $archive
 
-    if (-not (Test-Path "$unpacked\llama-server.exe")) { throw 'llama-server.exe is not in the downloaded archive' }
+    # Start it once, to find a missing file or system library now and not in run.ps1
+    & "$unpacked\llama-server.exe" --version
+    if ($LASTEXITCODE -ne 0) { throw 'llama-server.exe does not start on this computer' }
+
     Move-Item $unpacked $runtime
     Write-Host 'llama.cpp: ready'
 }

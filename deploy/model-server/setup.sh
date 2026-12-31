@@ -44,7 +44,9 @@ setup_runtime() {
         rm "${DOWNLOAD_DIR:?}/${archive:?}"
     done
 
-    [[ -x "$unpacked/llama-server" ]] || fail "llama-server is not in the downloaded archive"
+    # Start it once, to find a missing file or system library now and not in run.sh
+    LD_LIBRARY_PATH="$unpacked${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$unpacked/llama-server" --version ||
+        fail "llama-server does not start on this computer, see the message above"
     mv "$unpacked" "$runtime"
     echo "llama.cpp: ready"
 }
