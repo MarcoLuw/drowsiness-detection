@@ -1,1 +1,46 @@
-[]
+[
+    {
+        "photo": "01_4.jpg",
+        "answer": {
+            "prediction": "alert",
+            "eyes": "fully open, looking sideways",
+            "mouth": "closed",
+            "head": "upright, slightly turned aside",
+            "justification": "Open eyes with a clear sideways gaze and an upright head favor alert over drowsy.",
+            "uncertainty": "glasses, crossed arms, neutral expression"
+        }
+    },
+    {
+        "photo": "01_0.jpg",
+        "answer": {
+            "prediction": "drowsy",
+            "eyes": "partially open, lowered upper eyelids",
+            "mouth": "closed, relaxed",
+            "head": "mostly upright, facing forward",
+            "justification": "Reduced eye openness and lowered upper eyelids weakly favor drowsy over alert.",
+            "uncertainty": "glasses, poor lighting, possible momentary blinking, upright posture"
+        }
+    },
+    {
+        "photo": "02_11.jpg",
+        "answer": {
+            "prediction": "alert",
+            "eyes": "open, looking slightly upward",
+            "mouth": "closed",
+            "head": "upright, slightly raised",
+            "justification": "Open eyes and an upright head without visible signs of drooping favor alert over drowsy.",
+            "uncertainty": "neutral expression, resting arms"
+        }
+    },
+    {
+        "photo": "41_9.jpg",
+        "answer": {
+            "prediction": "drowsy",
+            "eyes": "partially open, drooping upper eyelids, slightly downward gaze",
+            "mouth": "closed, relaxed",
+            "head": "slightly lowered and tilted sideways",
+            "justification": "Lowered eyelids, a downward gaze and a slightly tilted head favor drowsy over alert.",
+            "uncertainty": "eyes remain open, possible downward attention, no visible yawning"
+        }
+    }
+]

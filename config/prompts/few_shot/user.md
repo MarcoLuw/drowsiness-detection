@@ -1,5 +1,10 @@
-Solved examples:
+First, study the following solved cases. Note the visible cues (eyes, mouth, head) of each person and how those cues led to the label.
+
 {{examples}}
-Now classify this photo on its own visible signs.
+---
+Now classify the new photo below on its own visible cues. Do not copy a case's answer because the person looks similar.
+
 Photo: {{photo}}
-Is this person alert or drowsy?
+
+Question: What is this person's alertness level?
+Choices: alert, drowsy

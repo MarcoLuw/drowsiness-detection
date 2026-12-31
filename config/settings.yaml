@@ -11,7 +11,7 @@ services:
 # How to call the model server. Which model it runs is not known here.
 model:
   host: 127.0.0.1
-  port: 8080
+  port: 8831
   timeout_seconds: 60
   max_retries: 1
   prompt_method: zero_shot # zero_shot | few_shot (needs examples, see prompts/README.md)
@@ -21,7 +21,7 @@ model:
   top_logprobs: 10
   # Drowsy with P(drowsy) >= threshold is denied; below it, the supervisor decides.
   # 0.80 is a placeholder: tune it again when the model or the prompt changes.
-  drowsy_threshold: 0.80
+  drowsy_threshold: 0.90
 
 upload:
   max_size_mb: 5
