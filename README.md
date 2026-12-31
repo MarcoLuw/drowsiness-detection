@@ -74,3 +74,4 @@ tests/unit/
 
 - This is a demo, not a safety device. One photo cannot prove that a person is alert.
 - The page has no login. Keep it on your own computer.
+.
