@@ -25,7 +25,7 @@ uv run python -m services.screening.main
 uv run python -m streamlit run ui/app.py
 ```
 
-Open http://127.0.0.1:8501. The fake model server gives a fixed answer, to try the product without a GPU. To use a real model, start the [model server](docs/model-server.md) instead of the first command.
+Open http://127.0.0.1:8501. The fake model server gives a fixed answer, to try the product without a GPU. To use a real model, start the [model server](#model-server) instead of the first command.
 
 ### With Docker
 
@@ -34,6 +34,18 @@ Create `.env` as above, start the model server on the same computer, then:
 ```
 docker compose up --build
 ```
+
+## Model server
+
+Set the model and options in `deploy/model-server/server.config`, then:
+
+```
+cd deploy/model-server
+bash setup.sh   # download llama.cpp and the model, once
+bash run.sh     # start the server
+```
+
+On Windows, use `setup.ps1` and `run.ps1`. More in [model server](docs/model-server.md).
 
 ## Configuration
 
